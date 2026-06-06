@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>立体导航栏+横向图片手风琴（简介区）</title>
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts - 添加优雅英文字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <!-- 自定义样式 -->
+  <link href="css/index.css" rel="stylesheet">
+  <!-- GSAP动画库（用于入场动画） -->
+  <script src="https://cdn.bootcdn.net/ajax/libs/gsap/3.2.6/gsap.min.js"></script>
+  <!-- Font Awesome for search box and social icons -->
+  <script src="https://kit.fontawesome.com/f23451c27c.js" crossorigin="anonymous"></script>
+  <!-- 入场动画CSS -->
+  <style>
+    /* 入场动画CSS */
+    #loader {
+      height: 100vh;
+      width: 100vw;
+      background: #0E0E11;
+      position: fixed;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      top: 0;
+      left: 0;
+    }
+
+    /* 加载器文字样式 - 使用优雅字体 */
+    .loader-signature {
+      font-size: 65px;
+      color: whitesmoke;
+      text-align: center;
+      justify-content: center;
+      display: flex;
+      font-family: 'Dancing Script', cursive, 'Playfair Display', serif;
+      min-height: 120px;
+      background: linear-gradient(90deg, #0E0E11, rgb(235, 235, 235), #0E0E11);
+      background-repeat: no-repeat;
+      animation: loader 3s linear infinite;
+      background-size: 80%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    /* 加载器动画 */
+    @keyframes loader {
+      0% {
+        background-position: -400%;
+      }
+      100% {
+        background-position: 400%;
+      }
+    }
+
+    @-webkit-keyframes loader {
+      0% {
+        background-position: -1000%;
+      }
+      100% {
+        background-position: 1000%;
+      }
+    }
+
+    /* 响应式设计 */
+    @media all and (max-width: 768px) {
+      .loader-signature {
+        font-size: 45px;
+        min-height: 90px;
+      }
+    }
+
+    @media all and (max-width: 576px) {
+      .loader-signature {
+        font-size: 35px;
+        min-height: 70px;
+      }
+    }
+
+    /* Swiper 自定义样式 */
+    .slider-section {
+      height: 600px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 30px;
+    }
+
+    .swiper {
+      width: 100%;
+      height: 100%;
+    }
+
+    .swiper-slide {
+      text-align: center;
+      font-size: 18px;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .swiper-slide-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .swiper-slide-title {
+      font-size: 80px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .swiper-slide-button {
+      font-size: 25px;
+      color: #fff;
+      border: none;
+      background: transparent;
+      border-bottom: 3px solid #fff;
+      padding-bottom: 5px;
+      cursor: pointer;
+      letter-spacing: 5px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .swiper-slide-button:hover {
+      color: #ccc;
+      border-bottom-color: #ccc;
+    }
+
+    .swiper-button-next,
+    .swiper-button-prev {
+      color: white;
+      background: rgba(0,0,0,0.5);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+    }
+
+    .swiper-button-next:after,
+    .swiper-button-prev:after {
+      font-size: 20px;
+    }
+
+    .swiper-pagination-bullet {
+      width: 12px;
+      height: 12px;
+      background: rgba(255,255,255,0.5);
+      opacity: 1;
+    }
+
+    .swiper-pagination-bullet-active {
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <!-- 视频背景 -->
+  <video id="video-background" autoplay muted loop playsinline>
+    <source src="tupin/anime_rabbit_maid.mp4" type="video/mp4">
+    您的浏览器不支持视频标签。
+  </video>
+
+  <!-- 入场动画加载器 -->
+  <div id="loader">
+    <div class="loader-signature">
+      You have to love yourself.
+    </div>
+  </div>
+
+  <!-- 固定导航栏 -->
+  <div class="fixed-nav">
+    <div class="nav-container">
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <a class="nav-link active" href="#home">明</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#profile">日</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#contact">方</a>
+          <!-- 原为"联系方式"，已改为"图片文字" -->
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#disabled">舟</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Hero区域 - 搜索框和向下按钮独立界面 -->
+  <div class="hero-section">
+    <div class="hero-container">
+      <!-- 搜索框效果 -->
+      <div class="search-effect-container">
+        <div class="search-container">
+          <i class="fa-brands fa-windows item"></i>
+          <div class="search-box">
+            <input type="text" class="search-btn" placeholder="搜索">
+          </div>
+          <i class="fa-solid fa-magnifying-glass item"></i>
+        </div>
+        <div class="timeBox">00:00:00</div>
+      </div>
+
+      <!-- 向下按钮 -->
+      <div class="down-button-container">
+        <button class="down-button">
+          <i class="fas fa-chevron-down"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容区域 -->
+  <div class="container">
+    <!-- 首页 -->
+    <div id="home" class="content-section">
+      <h2 class="mb-4 text-center">晨曦微光</h2>
+
+      <!-- Swiper轮播图 -->
+      <div class="slider-section">
+        <div class="swiper">
+          <div class="swiper-wrapper">
+            <!-- 幻灯片1 -->
+            <div class="swiper-slide">
+              <img src="tupin/carousel1.png" alt="轮播图1">
+              <div class="swiper-slide-content">
+                <div class="swiper-slide-title">晨曦微光</div>
+                <button class="swiper-slide-button">探索世界</button>
+              </div>
+            </div>
+            <!-- 幻灯片2 -->
+            <div class="swiper-slide">
+              <img src="tupin/carousel2.png" alt="轮播图2">
+              <div class="swiper-slide-content">
+                <div class="swiper-slide-title">暮色温柔</div>
+                <button class="swiper-slide-button">探索世界</button>
+              </div>
+            </div>
+            <!-- 幻灯片3 -->
+            <div class="swiper-slide">
+              <img src="tupin/82372301a3ab05757e561fc5cd5baef647641886.png" alt="轮播图3">
+              <div class="swiper-slide-content">
+                <div class="swiper-slide-title">星夜之梦</div>
+                <button class="swiper-slide-button">探索世界</button>
+              </div>
+            </div>
+          </div>
+          <!-- 导航按钮 -->
+          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev"></div>
+          <!-- 分页器 -->
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+
+      <h2 class="text-center">岁月静好</h2>
+      <p class="text-center">在时光的长河里，我们相遇、相知、相守。每一刻都是独一无二的礼物，每一份感动都值得被珍藏。让我们在平凡的日子里，发现不平凡的美好。</p>
+      <p class="text-center">生活不是等待风暴过去，而是学会在雨中起舞。即使是最微小的光芒，也能照亮前行的道路。愿你心中有光，脚下有路，眼中有远方。</p>
+    </div>
+
+    <!-- 简介（横向图片手风琴） -->
+    <div id="profile" class="content-section">
+      <h2 class="mb-4 text-center">时光印记</h2>
+      <p class="text-center mb-3">轻轻触碰，那些被岁月温柔收藏的记忆便会缓缓展开</p>
+      <div class="shell">
+        <div class="box">
+          <img src="tupin/accordion1.jpg" alt="图片1">
+          <span>Image</span>
+        </div>
+        <div class="box">
+          <img src="tupin/accordion2.jpg" alt="图片2">
+          <span>Video</span>
+        </div>
+        <div class="box">
+          <img src="tupin/2d5dc5d285c834140349cc9b9d54ee5f161775300.jpg" alt="图片3">
+          <span>File</span>
+        </div>
+        <div class="box">
+          <img src="tupin/accordion4.jpg" alt="图片4">
+          <span>Music</span>
+        </div>
+        <div class="box">
+          <img src="tupin/accordion5.png" alt="图片5">
+          <span>Lyric</span>
+        </div>
+      </div>
+      <p class="mt-4 text-center">时光如同细沙，从指间悄然滑落。但那些美好的瞬间，却如星辰般永远闪耀在心空</p>
+    </div>
+
+    <!-- 图片文字 - 卡片悬停图文遮罩显示特效 -->
+    <div id="contact" class="content-section">
+      <h2 class="text-center mb-4">四季诗篇</h2>
+      <p class="text-center mb-5">岁月流转，四季更迭，每个季节都是一首未完的诗</p>
+      <div class="container">
+        <div class="card">
+            <div class="content">
+                <h2>春</h2>
+                <p>春风解语，拂过柳梢头，唤醒沉睡的枝芽。细雨如丝，润物无声，大地披上嫩绿的新装。花开时节，满园芬芳，蝴蝶在花间翩翩起舞。</p>
+                <button>静听花开</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="content">
+                <h2>夏</h2>
+                <p>蝉鸣如歌，穿透午后的宁静。阳光透过绿叶的缝隙，洒下斑驳的光影。夏夜星空下，萤火虫提着灯笼，在田野间编织如梦似幻的光之舞。</p>
+                <button>沐浴阳光</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="content">
+                <h2>秋</h2>
+                <p>秋风起时，枫叶红了脸，银杏披上金黄的外衣。果实累累，稻香四溢，丰收的喜悦在田野间荡漾。月光如水，洒满金色的稻田。</p>
+                <button>品味丰收</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="content">
+                <h2>冬</h2>
+                <p>雪花悄然飘落，为世界披上银装。炉火噼啪作响，温暖的光晕在墙上跳跃。万物蛰伏，积蓄力量，等待下一个春天的召唤。</p>
+                <button>静待花开</button>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 已失效 - 社交图标动画效果 -->
+    <div id="disabled" class="content-section">
+      <h2 class="text-center mb-4">心之所向</h2>
+      <p class="text-center mb-5">世间美好，皆因相遇。每一份连接都是心灵的共鸣</p>
+      <div class="social-wrapper">
+        <div class="button">
+          <div class="icon"><i class="fab fa-facebook-f"></i></div>
+          <span>心语</span>
+        </div>
+
+        <div class="button">
+          <div class="icon"><i class="fab fa-qq"></i></div>
+          <span>思念</span>
+        </div>
+        <div class="button">
+          <div class="icon"><i class="fab fa-instagram"></i></div>
+          <span>时光</span>
+        </div>
+        <div class="button">
+          <div class="icon"><i class="fab fa-github"></i></div>
+          <span>梦想</span>
+        </div>
+        <div class="button">
+          <div class="icon"><i class="fab fa-youtube"></i></div>
+          <span>远方</span>
+        </div>
+      </div>
+      <p class="text-center mt-4">愿你在纷繁世界里，依然能听见自己内心的声音</p>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Swiper JS -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- 导航激活状态切换JS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const navLinks = document.querySelectorAll('.nav-link');
+      const navItems = document.querySelectorAll('.nav-item');
+      const sections = document.querySelectorAll('.content-section');
+
+      // 点击导航切换激活状态
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          navLinks.forEach(item => item.classList.remove('active'));
+          navItems.forEach(item => item.classList.remove('active'));
+          this.classList.add('active');
+          this.parentElement.classList.add('active');
+        });
+      });
+
+      // 滚动页面时自动切换导航激活状态
+      function updateActiveNav() {
+        const scrollTop = window.scrollY + 100;
+        sections.forEach(section => {
+          const sectionId = section.getAttribute('id');
+          const sectionOffsetTop = section.offsetTop;
+          const sectionHeight = section.offsetHeight;
+          if (scrollTop >= sectionOffsetTop && scrollTop < sectionOffsetTop + sectionHeight) {
+            navLinks.forEach(link => link.classList.remove('active'));
+            navItems.forEach(item => item.classList.remove('active'));
+            const targetLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
+            if (targetLink) {
+              targetLink.classList.add('active');
+              targetLink.parentElement.classList.add('active');
+            }
+          }
+        });
+      }
+
+      updateActiveNav();
+      window.addEventListener('scroll', updateActiveNav);
+
+      // ============================================
+      // 卡片点击翻转效果（卡片悬停特效的交互功能）
+      // ============================================
+      const cards = document.querySelectorAll('.card');
+
+      cards.forEach(card => {
+        let isActive = false;
+
+        // 点击翻转
+        card.addEventListener('click', function(e) {
+          e.stopPropagation();
+          isActive = !isActive;
+          this.classList.toggle('active', isActive);
+        });
+
+        // 鼠标离开时恢复
+        card.addEventListener('mouseleave', function() {
+          if (isActive) {
+            isActive = false;
+            this.classList.remove('active');
+          }
+        });
+
+        // 阻止事件冒泡到文档
+        card.addEventListener('mouseenter', function(e) {
+          e.stopPropagation();
+        });
+      });
+
+      // 点击页面其他地方关闭所有卡片
+      document.addEventListener('click', function() {
+        cards.forEach(card => {
+          card.classList.remove('active');
+        });
+      });
+
+      // ============================================
+      // 搜索框效果JavaScript
+      // ============================================
+      var searchBtn = document.querySelector('.search-btn');
+      var style1 = document.createElement('style');
+      var searchBox = document.querySelector('.search-box');
+      var timeBox = document.querySelector('.timeBox');
+
+      if (searchBtn) {
+        searchBtn.addEventListener('focus', function () {
+          style1.innerHTML = "#video-background{ filter: blur(20px); transform: scale(1.01);}";
+          document.head.appendChild(style1);
+          searchBox.style.width = '440px';
+        });
+
+        searchBtn.addEventListener('blur', function () {
+          if (document.head.contains(style1)) {
+            document.head.removeChild(style1);
+          }
+          searchBox.style.width = "";
+        });
+      }
+
+      // 时钟功能
+      if (timeBox) {
+        setInterval(function () {
+          var date = new Date();
+          let hh = padZero(date.getHours());
+          let mm = padZero(date.getMinutes());
+          let ss = padZero(date.getSeconds());
+          timeBox.innerText = hh + ':' + mm + ':' + ss;
+        }, 1000);
+
+        function padZero(n) {
+          return n > 9 ? n : '0' + n;
+        }
+      }
+
+      // 初始化Swiper轮播图
+      if (typeof Swiper !== 'undefined') {
+        const swiper = new Swiper('.swiper', {
+          // 可选参数
+          direction: 'horizontal',
+          loop: true,
+          speed: 1000,
+          autoplay: {
+            delay: 5000,
+            disableOnInteraction: false,
+          },
+
+          // 分页器
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+
+          // 导航按钮
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+
+          // 效果
+          effect: 'fade',
+          fadeEffect: {
+            crossFade: true
+          },
+        });
+      }
+
+      // ============================================
+      // 向下按钮功能 - 滚动到首页内容
+      // ============================================
+      const downButton = document.querySelector('.down-button');
+      if (downButton) {
+        downButton.addEventListener('click', function() {
+          const homeSection = document.getElementById('home');
+          if (homeSection) {
+            homeSection.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      }
+    });
+  </script>
+
+  <!-- 入场动画JavaScript -->
+  <script>
+    // 入场动画JavaScript
+    window.addEventListener('load', function() {
+      var loader = document.getElementById('loader');
+
+      // 设置2秒的延迟后开始动画
+      setTimeout(function() {
+        // 使用GSAP创建动画序列
+        var tl = gsap.timeline();
+
+        // 1. 淡出加载器
+        tl.to(loader, {
+          duration: 1,
+          opacity: 0,
+          pointerEvents: 'none',
+          ease: "power2.out"
+        })
+
+        // 2. 隐藏加载器
+        tl.to(loader, {
+          duration: 0,
+          display: 'none',
+          delay: 0.2
+        }, "-=0.5");
+
+      }, 2000); // 2000毫秒 = 2秒延迟
+    });
+
+    // 可选：添加页面元素动画效果
+    function initPageAnimations() {
+      // 这里可以添加其他页面元素的动画
+      // 例如：为标题和段落添加动画
+      gsap.from('#home h2', {
+        duration: 1,
+        opacity: 0,
+        y: -30,
+        delay: 0.5,
+        ease: "back.out(1.7)"
+      });
+
+      // Hero区域搜索框动画
+      gsap.from('.hero-section .search-effect-container', {
+        duration: 1.2,
+        opacity: 0,
+        y: 40,
+        delay: 0.3,
+        ease: "power3.out"
+      });
+
+      // 向下按钮动画
+      gsap.from('.down-button', {
+        duration: 1,
+        opacity: 0,
+        scale: 0.5,
+        delay: 1,
+        ease: "back.out(1.7)"
+      });
+    }
+
+    // 当页面加载后初始化动画
+    window.addEventListener('load', function() {
+      setTimeout(initPageAnimations, 3000);
+    });
+  </script>
+
+  <!-- ============================================
+     滚动渐变动画效果 - 添加到页面末尾
+     ============================================ -->
+<style>
+/* 滚动渐变动画样式 */
+.scroll-fade {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.scroll-fade.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 图片动画 */
+.scroll-fade-img {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 1s ease-out, transform 1s ease-out;
+}
+
+.scroll-fade-img.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 为标题添加特殊效果 */
+.scroll-fade-title {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.scroll-fade-title.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+
+<script>
+// 滚动渐变动画系统
+document.addEventListener('DOMContentLoaded', function() {
+    // 等待入场动画完成
+    setTimeout(() => {
+        // 找到所有需要动画的元素
+        const animateElements = [
+            // 所有标题和段落
+            '.content-section h2',
+            '.content-section h3',
+            '.content-section h4',
+            '.content-section p',
+
+            // 轮播图部分
+            '.slider-section',
+            '.swiper',
+            '.swiper-slide',
+
+            // 手风琴部分 - 整体和每个盒子
+            '#profile .shell',
+            '#profile .shell .box',
+            '#profile .shell img',
+
+            // 卡片部分
+            '#contact .container .container',
+            '.card',
+            '.card .content',
+            '.card h2',
+            '.card p',
+            '.card button',
+
+            // 社交图标部分
+            '#disabled .social-wrapper',
+            '.social-wrapper .button',
+            '.social-wrapper .icon'
+        ];
+
+        // 收集所有元素
+        let allElements = [];
+        animateElements.forEach(selector => {
+            const elements = document.querySelectorAll(selector);
+            elements.forEach(el => {
+                if (el && !el.classList.contains('no-animate')) {
+                    allElements.push(el);
+                }
+            });
+        });
+
+        // 为元素添加动画类
+        allElements.forEach(element => {
+            // 移除可能存在的旧类
+            element.classList.remove('visible');
+
+            // 根据元素类型添加不同的动画类
+            if (element.tagName === 'IMG') {
+                element.classList.add('scroll-fade-img');
+            } else if (element.tagName === 'H1' || element.tagName === 'H2' || element.tagName === 'H3' || element.tagName === 'H4') {
+                element.classList.add('scroll-fade-title');
+            } else {
+                element.classList.add('scroll-fade');
+            }
+        });
+
+        // 创建Intersection Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // 元素进入视口，添加可见类
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, 50);
+
+                    // 停止观察（只动画一次）
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1, // 当10%的元素可见时触发
+            rootMargin: '0px 0px -50px 0px' // 提前50px检测
+        });
+
+        // 开始观察所有元素
+        allElements.forEach(element => {
+            observer.observe(element);
+        });
+
+        // 立即检查已经在视口中的元素
+        checkInitialVisibleElements(allElements);
+
+        // 添加滚动事件，重新检查元素
+        let scrollTimeout;
+        window.addEventListener('scroll', function() {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                checkVisibleElements(allElements);
+            }, 100);
+        });
+
+    }, 3000); // 等待3秒让入场动画完成
+});
+
+// 检查初始可见的元素
+function checkInitialVisibleElements(elements) {
+    elements.forEach(element => {
+        const rect = element.getBoundingClientRect();
+        const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+
+        // 如果元素在视口中
+        const isInViewport = (
+            rect.top <= windowHeight * 0.85 &&
+            rect.bottom >= 0
+        );
+
+        if (isInViewport && !element.classList.contains('visible')) {
+            // 添加延迟，让元素依次出现
+            setTimeout(() => {
+                element.classList.add('visible');
+            }, Math.random() * 300);
+        }
+    });
+}
+
+// 持续检查元素可见性
+function checkVisibleElements(elements) {
+    elements.forEach(element => {
+        if (!element.classList.contains('visible')) {
+            const rect = element.getBoundingClientRect();
+            const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+
+            const isInViewport = (
+                rect.top <= windowHeight * 0.9 &&
+                rect.bottom >= 0
+            );
+
+            if (isInViewport) {
+                // 添加随机延迟，创造错落有致的效果
+                setTimeout(() => {
+                    element.classList.add('visible');
+                }, Math.random() * 500);
+            }
+        }
+    });
+}
+</script>
+</body>
+</html>
